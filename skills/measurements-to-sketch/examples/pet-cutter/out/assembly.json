@@ -1,0 +1,188 @@
+{
+ "parts": {
+  "base": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 150231.8,
+   "mass_g_pla": 186.3,
+   "bbox_local": [
+    -83.0,
+    83.0,
+    -34.0,
+    43.0,
+    -28.0,
+    3.0
+   ],
+   "build_s": 0.3
+  },
+  "cap": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 2184.5,
+   "mass_g_pla": 2.7,
+   "bbox_local": [
+    -9.0,
+    13.0,
+    -12.8,
+    12.8,
+    24.5,
+    32.0
+   ],
+   "build_s": 0.0
+  },
+  "carriage": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 5552.9,
+   "mass_g_pla": 6.9,
+   "bbox_local": [
+    -20.75,
+    8.7,
+    -10.0,
+    10.0,
+    -12.0,
+    6.0
+   ],
+   "build_s": 4.7
+  },
+  "clamp": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 612.8,
+   "mass_g_pla": 0.8,
+   "bbox_local": [
+    -20.75,
+    -8.7,
+    -8.0,
+    8.0,
+    -3.15,
+    3.35
+   ],
+   "build_s": 0.0
+  },
+  "column": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 9426.0,
+   "mass_g_pla": 11.7,
+   "bbox_local": [
+    -9.0,
+    13.0,
+    -12.8,
+    12.8,
+    -12.5,
+    28.0
+   ],
+   "build_s": 0.1
+  },
+  "cover": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 27559.7,
+   "mass_g_pla": 34.2,
+   "bbox_local": [
+    -62.35,
+    62.35,
+    -31.45,
+    40.35,
+    -28.0,
+    -13.0
+   ],
+   "build_s": 0.1
+  },
+  "guide": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 18231.8,
+   "mass_g_pla": 22.6,
+   "bbox_local": [
+    -14.0,
+    14.0,
+    -30.0,
+    -5.0,
+    -2.0,
+    25.0
+   ],
+   "build_s": 0.0
+  },
+  "pointer": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 28.8,
+   "mass_g_pla": 0.0,
+   "bbox_local": [
+    -12.1,
+    -4.75,
+    5.15,
+    15.3,
+    -0.6,
+    0.35
+   ],
+   "build_s": 0.0
+  },
+  "rod-pinion": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 4692.4,
+   "mass_g_pla": 5.8,
+   "bbox_local": [
+    -12.555,
+    12.75,
+    -12.718,
+    12.718,
+    -24.0,
+    30.5
+   ],
+   "build_s": 9.9
+  },
+  "scale": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 288.7,
+   "mass_g_pla": 0.4,
+   "bbox_local": [
+    -9.0,
+    -1.0,
+    10.3,
+    14.3,
+    0.0,
+    23.0
+   ],
+   "build_s": 0.5
+  },
+  "wheel": {
+   "valid": true,
+   "solids": 1,
+   "volume_mm3": 23428.6,
+   "mass_g_pla": 29.1,
+   "bbox_local": [
+    -39.0,
+    39.0,
+    -38.953,
+    38.953,
+    -24.0,
+    -16.0
+   ],
+   "build_s": 2.2
+  }
+ },
+ "interference": [],
+ "instances": [
+  "base",
+  "cap_R",
+  "cap_L",
+  "carriage_R",
+  "carriage_L",
+  "clamp_R",
+  "clamp_L",
+  "column_R",
+  "column_L",
+  "cover",
+  "guide",
+  "pointer",
+  "rod_R",
+  "rod_L",
+  "scale",
+  "wheel"
+ ]
+}
