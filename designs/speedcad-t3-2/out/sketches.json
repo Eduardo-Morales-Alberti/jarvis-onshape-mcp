@@ -1,0 +1,1599 @@
+{
+  "schema": "sketchgen/1",
+  "part": "speedcad-t3-2",
+  "units": "mm",
+  "origin": {
+    "feature": "center of boss C (\u00d850, main feature)",
+    "evidence": [
+      "vertex of the 60 deg angular dimension",
+      "start of the vertical 60 to boss A",
+      "start of the aligned 60 to boss B"
+    ]
+  },
+  "notes": [
+    "Heights (right view): A 30, B 35, C 40, arms 20, plate 10.",
+    "Each R45 arc is tangent to both bosses it joins; inner arc concentric, 7 further in."
+  ],
+  "parameters": {
+    "side": 60.0,
+    "angle_deg": 60.0,
+    "A_d": 30.0,
+    "A_bore": 15.0,
+    "A_h": 30.0,
+    "B_d": 35.0,
+    "B_bore": 20.0,
+    "B_h": 35.0,
+    "C_d": 50.0,
+    "C_bore": 30.0,
+    "C_h": 40.0,
+    "arm_R": 45.0,
+    "arm_w": 7.0,
+    "arm_h": 20.0,
+    "plate_h": 10.0
+  },
+  "sketches": [
+    {
+      "id": "S1_bosses",
+      "name": "S1_bosses",
+      "plane": "Top",
+      "offset": 0.0,
+      "entities": [
+        {
+          "id": "sk_CA",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "id": "sk_CB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "sk_AB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            60.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "A_out",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            0.0,
+            60.0
+          ],
+          "radius": 15.0
+        },
+        {
+          "id": "A_bore",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            0.0,
+            60.0
+          ],
+          "radius": 7.5
+        },
+        {
+          "id": "B_out",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            -51.961524,
+            30.0
+          ],
+          "radius": 17.5
+        },
+        {
+          "id": "B_bore",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            -51.961524,
+            30.0
+          ],
+          "radius": 10.0
+        },
+        {
+          "id": "C_out",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 25.0
+        },
+        {
+          "id": "C_bore",
+          "type": "circle",
+          "construction": false,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 15.0
+        }
+      ],
+      "constraints": [
+        {
+          "type": "FIX",
+          "refs": [
+            "sk_CA.start"
+          ],
+          "value": [
+            0.0,
+            0.0
+          ],
+          "note": "origin at center of boss C"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_CB.start",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.start",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.end",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "VERTICAL",
+          "refs": [
+            "sk_CA"
+          ]
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CA"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "ANGLE",
+          "refs": [
+            "sk_CA",
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "angle_deg"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "A_out.center",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "A_out"
+          ],
+          "value": 30.0,
+          "param": "A_d"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "A_bore",
+            "A_out"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "A_bore"
+          ],
+          "value": 15.0,
+          "param": "A_bore"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "B_out.center",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "B_out"
+          ],
+          "value": 35.0,
+          "param": "B_d"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "B_bore",
+            "B_out"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "B_bore"
+          ],
+          "value": 20.0,
+          "param": "B_bore"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "C_out.center",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "C_out"
+          ],
+          "value": 50.0,
+          "param": "C_d"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "C_bore",
+            "C_out"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "C_bore"
+          ],
+          "value": 30.0,
+          "param": "C_bore"
+        }
+      ],
+      "regions": [
+        {
+          "id": "boss_A",
+          "loop": [
+            "A_out"
+          ],
+          "holes": [
+            [
+              "A_bore"
+            ]
+          ],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 30.0,
+            "op": "ADD",
+            "height_param": "A_h"
+          },
+          "inside_point": [
+            -10.3125,
+            64.453125
+          ]
+        },
+        {
+          "id": "bore_A",
+          "loop": [
+            "A_bore"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "THROUGH_ALL",
+            "op": "REMOVE"
+          },
+          "note": "apply after all additive features",
+          "inside_point": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "id": "boss_B",
+          "loop": [
+            "B_out"
+          ],
+          "holes": [
+            [
+              "B_bore"
+            ]
+          ],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 35.0,
+            "op": "ADD",
+            "height_param": "B_h"
+          },
+          "inside_point": [
+            -42.391212,
+            20.15625
+          ]
+        },
+        {
+          "id": "bore_B",
+          "loop": [
+            "B_bore"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "THROUGH_ALL",
+            "op": "REMOVE"
+          },
+          "note": "apply after all additive features",
+          "inside_point": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "boss_C",
+          "loop": [
+            "C_out"
+          ],
+          "holes": [
+            [
+              "C_bore"
+            ]
+          ],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 40.0,
+            "op": "ADD",
+            "height_param": "C_h"
+          },
+          "inside_point": [
+            -15.625,
+            12.5
+          ]
+        },
+        {
+          "id": "bore_C",
+          "loop": [
+            "C_bore"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "THROUGH_ALL",
+            "op": "REMOVE"
+          },
+          "note": "apply after all additive features",
+          "inside_point": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "notes": "Boss rings and through bores, extruded from the Top plane."
+    },
+    {
+      "id": "S2_footprint",
+      "name": "S2_footprint",
+      "plane": "Top",
+      "offset": 0.0,
+      "entities": [
+        {
+          "id": "sk_CA",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "id": "sk_CB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "sk_AB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            60.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "f_A",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            60.0
+          ],
+          "radius": 15.0,
+          "start": [
+            14.214075,
+            55.208333
+          ],
+          "mid": [
+            6.505554,
+            73.515834
+          ],
+          "end": [
+            -12.611854,
+            68.120414
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "f_RAB",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -50.447418,
+            92.481657
+          ],
+          "radius": 45.0,
+          "start": [
+            -51.537574,
+            47.494864
+          ],
+          "mid": [
+            -29.378256,
+            52.718729
+          ],
+          "end": [
+            -12.611854,
+            68.120414
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "f_B",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -51.961524,
+            30.0
+          ],
+          "radius": 17.5,
+          "start": [
+            -51.537574,
+            47.494864
+          ],
+          "mid": [
+            -69.38017,
+            31.685462
+          ],
+          "end": [
+            -54.899707,
+            12.748418
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "f_RBC",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -62.455034,
+            -31.612793
+          ],
+          "radius": 45.0,
+          "start": [
+            -22.305369,
+            -11.290283
+          ],
+          "mid": [
+            -35.745366,
+            4.603138
+          ],
+          "end": [
+            -54.899707,
+            12.748418
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "f_C",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 25.0,
+          "start": [
+            -22.305369,
+            -11.290283
+          ],
+          "mid": [
+            12.975383,
+            -21.369124
+          ],
+          "end": [
+            20.305822,
+            14.583333
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "f_RCA",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            56.8563,
+            40.833333
+          ],
+          "radius": 45.0,
+          "start": [
+            14.214075,
+            55.208333
+          ],
+          "mid": [
+            12.353843,
+            34.160159
+          ],
+          "end": [
+            20.305822,
+            14.583333
+          ],
+          "direction": "ccw"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "FIX",
+          "refs": [
+            "sk_CA.start"
+          ],
+          "value": [
+            0.0,
+            0.0
+          ],
+          "note": "origin at center of boss C"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_CB.start",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.start",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.end",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "VERTICAL",
+          "refs": [
+            "sk_CA"
+          ]
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CA"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "ANGLE",
+          "refs": [
+            "sk_CA",
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "angle_deg"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_A.center",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "f_A"
+          ],
+          "value": 30.0,
+          "param": "A_d"
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "f_RAB"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_B.center",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "f_B"
+          ],
+          "value": 35.0,
+          "param": "B_d"
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "f_RBC"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_C.center",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "f_C"
+          ],
+          "value": 50.0,
+          "param": "C_d"
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "f_RCA"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_A.end",
+            "f_RAB.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_A",
+            "f_RAB"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_RAB.start",
+            "f_B.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_RAB",
+            "f_B"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_B.end",
+            "f_RBC.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_B",
+            "f_RBC"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_RBC.start",
+            "f_C.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_RBC",
+            "f_C"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_C.end",
+            "f_RCA.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_C",
+            "f_RCA"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "f_RCA.start",
+            "f_A.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "f_RCA",
+            "f_A"
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "id": "footprint",
+          "loop": [
+            "f_A",
+            "f_RAB",
+            "f_B",
+            "f_RBC",
+            "f_C",
+            "f_RCA"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 10.0,
+            "op": "NEW",
+            "height_param": "plate_h"
+          },
+          "inside_point": [
+            -16.327331,
+            26.563699
+          ]
+        }
+      ],
+      "notes": "3 convex boss arcs + 3 concave R45 arcs, tangent at every junction."
+    },
+    {
+      "id": "S3_arms",
+      "name": "S3_arms",
+      "plane": "Top",
+      "offset": 0.0,
+      "entities": [
+        {
+          "id": "sk_CA",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            0.0,
+            60.0
+          ]
+        },
+        {
+          "id": "sk_CB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "sk_AB",
+          "type": "line",
+          "construction": true,
+          "start": [
+            0.0,
+            60.0
+          ],
+          "end": [
+            -51.961524,
+            30.0
+          ]
+        },
+        {
+          "id": "a_RAB",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -50.447418,
+            92.481657
+          ],
+          "radius": 45.0,
+          "start": [
+            -51.537574,
+            47.494864
+          ],
+          "mid": [
+            -29.378256,
+            52.718729
+          ],
+          "end": [
+            -12.611854,
+            68.120414
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_inAB",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -50.447418,
+            92.481657
+          ],
+          "radius": 52.0,
+          "start": [
+            -38.999555,
+            41.757438
+          ],
+          "mid": [
+            -25.675845,
+            46.761102
+          ],
+          "end": [
+            -14.207785,
+            55.189714
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_AB_A",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            60.0
+          ],
+          "radius": 15.0,
+          "start": [
+            -12.611854,
+            68.120414
+          ],
+          "mid": [
+            -14.887042,
+            61.837386
+          ],
+          "end": [
+            -14.207785,
+            55.189714
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_AB_B",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -51.961524,
+            30.0
+          ],
+          "radius": 17.5,
+          "start": [
+            -38.999555,
+            41.757438
+          ],
+          "mid": [
+            -44.679682,
+            45.913038
+          ],
+          "end": [
+            -51.537574,
+            47.494864
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_RBC",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -62.455034,
+            -31.612793
+          ],
+          "radius": 45.0,
+          "start": [
+            -22.305369,
+            -11.290283
+          ],
+          "mid": [
+            -35.745366,
+            4.603138
+          ],
+          "end": [
+            -54.899707,
+            12.748418
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_inBC",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -62.455034,
+            -31.612793
+          ],
+          "radius": 52.0,
+          "start": [
+            -24.661022,
+            4.102926
+          ],
+          "mid": [
+            -32.48387,
+            10.881081
+          ],
+          "end": [
+            -41.494264,
+            15.975505
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_BC_B",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            -51.961524,
+            30.0
+          ],
+          "radius": 17.5,
+          "start": [
+            -54.899707,
+            12.748418
+          ],
+          "mid": [
+            -47.865761,
+            12.986043
+          ],
+          "end": [
+            -41.494264,
+            15.975505
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_BC_C",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 25.0,
+          "start": [
+            -24.661022,
+            4.102926
+          ],
+          "mid": [
+            -24.712309,
+            -3.781772
+          ],
+          "end": [
+            -22.305369,
+            -11.290283
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_RCA",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            56.8563,
+            40.833333
+          ],
+          "radius": 45.0,
+          "start": [
+            14.214075,
+            55.208333
+          ],
+          "mid": [
+            12.353843,
+            34.160159
+          ],
+          "end": [
+            20.305822,
+            14.583333
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_inCA",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            56.8563,
+            40.833333
+          ],
+          "radius": 52.0,
+          "start": [
+            5.103216,
+            45.894782
+          ],
+          "mid": [
+            5.220277,
+            34.691583
+          ],
+          "end": [
+            7.734391,
+            23.773498
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_CA_C",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 25.0,
+          "start": [
+            20.305822,
+            14.583333
+          ],
+          "mid": [
+            14.75392,
+            20.182216
+          ],
+          "end": [
+            7.734391,
+            23.773498
+          ],
+          "direction": "ccw"
+        },
+        {
+          "id": "a_CA_A",
+          "type": "arc",
+          "construction": false,
+          "center": [
+            0.0,
+            60.0
+          ],
+          "radius": 15.0,
+          "start": [
+            5.103216,
+            45.894782
+          ],
+          "mid": [
+            10.722639,
+            49.51072
+          ],
+          "end": [
+            14.214075,
+            55.208333
+          ],
+          "direction": "ccw"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "FIX",
+          "refs": [
+            "sk_CA.start"
+          ],
+          "value": [
+            0.0,
+            0.0
+          ],
+          "note": "origin at center of boss C"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_CB.start",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.start",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "sk_AB.end",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "VERTICAL",
+          "refs": [
+            "sk_CA"
+          ]
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CA"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "LENGTH",
+          "refs": [
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "side"
+        },
+        {
+          "type": "ANGLE",
+          "refs": [
+            "sk_CA",
+            "sk_CB"
+          ],
+          "value": 60.0,
+          "param": "angle_deg"
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "a_RAB"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "a_inAB",
+            "a_RAB"
+          ]
+        },
+        {
+          "type": "DISTANCE",
+          "refs": [
+            "a_RAB",
+            "a_inAB"
+          ],
+          "value": 7.0,
+          "param": "arm_w"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_AB_A.center",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_AB_A"
+          ],
+          "value": 30.0,
+          "param": "A_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_AB_B.center",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_AB_B"
+          ],
+          "value": 35.0,
+          "param": "B_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RAB.end",
+            "a_AB_A.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RAB",
+            "a_AB_A"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RAB.start",
+            "a_AB_B.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RAB",
+            "a_AB_B"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_AB_A.end",
+            "a_inAB.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_AB_B.start",
+            "a_inAB.start"
+          ]
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "a_RBC"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "a_inBC",
+            "a_RBC"
+          ]
+        },
+        {
+          "type": "DISTANCE",
+          "refs": [
+            "a_RBC",
+            "a_inBC"
+          ],
+          "value": 7.0,
+          "param": "arm_w"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_BC_B.center",
+            "sk_CB.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_BC_B"
+          ],
+          "value": 35.0,
+          "param": "B_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_BC_C.center",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_BC_C"
+          ],
+          "value": 50.0,
+          "param": "C_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RBC.end",
+            "a_BC_B.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RBC",
+            "a_BC_B"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RBC.start",
+            "a_BC_C.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RBC",
+            "a_BC_C"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_BC_B.end",
+            "a_inBC.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_BC_C.start",
+            "a_inBC.start"
+          ]
+        },
+        {
+          "type": "RADIUS",
+          "refs": [
+            "a_RCA"
+          ],
+          "value": 45.0,
+          "param": "arm_R"
+        },
+        {
+          "type": "CONCENTRIC",
+          "refs": [
+            "a_inCA",
+            "a_RCA"
+          ]
+        },
+        {
+          "type": "DISTANCE",
+          "refs": [
+            "a_RCA",
+            "a_inCA"
+          ],
+          "value": 7.0,
+          "param": "arm_w"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_CA_C.center",
+            "sk_CA.start"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_CA_C"
+          ],
+          "value": 50.0,
+          "param": "C_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_CA_A.center",
+            "sk_CA.end"
+          ]
+        },
+        {
+          "type": "DIAMETER",
+          "refs": [
+            "a_CA_A"
+          ],
+          "value": 30.0,
+          "param": "A_d"
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RCA.end",
+            "a_CA_C.start"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RCA",
+            "a_CA_C"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_RCA.start",
+            "a_CA_A.end"
+          ]
+        },
+        {
+          "type": "TANGENT",
+          "refs": [
+            "a_RCA",
+            "a_CA_A"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_CA_C.end",
+            "a_inCA.end"
+          ]
+        },
+        {
+          "type": "COINCIDENT",
+          "refs": [
+            "a_CA_A.start",
+            "a_inCA.start"
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "id": "arm_AB",
+          "loop": [
+            "a_RAB",
+            "a_AB_B",
+            "a_inAB",
+            "a_AB_A"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 20.0,
+            "op": "ADD",
+            "height_param": "arm_h"
+          },
+          "inside_point": [
+            -18.998105,
+            55.556808
+          ]
+        },
+        {
+          "id": "arm_BC",
+          "loop": [
+            "a_RBC",
+            "a_BC_C",
+            "a_inBC",
+            "a_BC_B"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 20.0,
+            "op": "ADD",
+            "height_param": "arm_h"
+          },
+          "inside_point": [
+            -37.583965,
+            10.011114
+          ]
+        },
+        {
+          "id": "arm_CA",
+          "loop": [
+            "a_RCA",
+            "a_CA_A",
+            "a_inCA",
+            "a_CA_C"
+          ],
+          "holes": [],
+          "extrude_hint": {
+            "end": "BLIND",
+            "height": 20.0,
+            "op": "ADD",
+            "height_param": "arm_h"
+          },
+          "inside_point": [
+            8.358778,
+            39.656576
+          ]
+        }
+      ],
+      "notes": "Arm bands: R45 arc, concentric arc 7 further in, short boss arcs."
+    }
+  ],
+  "build": [
+    "S2_footprint/footprint",
+    "S3_arms/arm_AB",
+    "S3_arms/arm_BC",
+    "S3_arms/arm_CA",
+    "S1_bosses/boss_A",
+    "S1_bosses/boss_B",
+    "S1_bosses/boss_C",
+    "S1_bosses/bore_A",
+    "S1_bosses/bore_B",
+    "S1_bosses/bore_C"
+  ],
+  "reference": {
+    "image": "reference.jpg"
+  },
+  "material": {
+    "name": "Steel",
+    "density": 7850
+  },
+  "target_mass_g": 891.75399
+}

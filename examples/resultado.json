@@ -1,0 +1,118 @@
+{
+  "_comment": "Pillow-block bearing housing 'Resultado'. Drop the docId/wsId/elId for the target Part Studio and pass this to build_features.",
+  "documentId": "<DOC_ID>",
+  "workspaceId": "<WS_ID>",
+  "elementId": "<EMPTY_PART_STUDIO_ID>",
+  "features": [
+    {
+      "op": "sketch_rect",
+      "ref": "base",
+      "plane": "Top",
+      "corner1": [-30, -17.5],
+      "corner2": [30, 17.5],
+      "name": "Fase 1 - Base"
+    },
+    {
+      "op": "extrude",
+      "sketchRef": "base",
+      "operationType": "NEW",
+      "endType": "BLIND",
+      "depth": 10,
+      "name": "Extrude 1 - Base Plate"
+    },
+    {
+      "_comment": "Fillet picks the 4 vertical corner edges by length (10mm == plate height).",
+      "op": "fillet",
+      "edgeFilter": {"geometryType": "LINE", "lengthRangeMm": [9.99, 10.01]},
+      "radius": 5,
+      "name": "Fillet 1 - Base Corners"
+    },
+    {
+      "_comment": "Triangle legs. Constraint-first with short_arc=false for the bottom arc of the boss circle.",
+      "op": "sketch",
+      "ref": "triangle_legs",
+      "plane": "Front",
+      "name": "Fase 2 - Triangle Legs",
+      "entities": [
+        {"id": "base", "type": "line", "start": [-30, 10], "end": [30, 10]},
+        {"id": "lL",   "type": "line", "start": [-30, 10], "end": [-13.3, 42]},
+        {"id": "arc1", "type": "arc",  "center": [0, 35], "radius": 15,
+         "start_angle": 152.4, "end_angle": 27.6, "short_arc": false},
+        {"id": "lR",   "type": "line", "start": [13.3, 42], "end": [30, 10]}
+      ],
+      "constraints": [
+        {"type": "COINCIDENT", "entities": ["base.start", "lL.start"]},
+        {"type": "COINCIDENT", "entities": ["base.end",   "lR.end"]},
+        {"type": "COINCIDENT", "entities": ["lL.end",     "arc1.start"]},
+        {"type": "COINCIDENT", "entities": ["lR.start",   "arc1.end"]},
+        {"type": "TANGENT",    "entities": ["lL",         "arc1"]},
+        {"type": "TANGENT",    "entities": ["lR",         "arc1"]}
+      ]
+    },
+    {
+      "op": "extrude",
+      "sketchRef": "triangle_legs",
+      "operationType": "ADD",
+      "endType": "SYMMETRIC",
+      "depth": 10,
+      "name": "Extrude 2 - Triangle Legs"
+    },
+    {
+      "_comment": "Boss circles: outer + bore. Concentric circles → automatic donut region.",
+      "op": "sketch",
+      "ref": "boss",
+      "plane": "Front",
+      "name": "Fase 2 - Boss Circles",
+      "entities": [
+        {"type": "circle", "center": [0, 35], "radius": 15},
+        {"type": "circle", "center": [0, 35], "radius": 7.5}
+      ]
+    },
+    {
+      "op": "extrude",
+      "sketchRef": "boss",
+      "operationType": "ADD",
+      "endType": "SYMMETRIC",
+      "depth": 25,
+      "name": "Extrude 3 - Boss Cylinder"
+    },
+    {
+      "_comment": "Nub. Bottom at Z=45 (NOT 50) so the body overlaps the boss by 5mm — single-point contact at Z=50 fails BOOLEAN_UNION_NO_OP.",
+      "op": "sketch",
+      "ref": "nub",
+      "plane": "Front",
+      "name": "Fase 2 - Nub",
+      "entities": [
+        {"type": "line", "start": [-5, 45], "end": [5, 45]},
+        {"type": "line", "start": [-5, 45], "end": [-5, 55]},
+        {"type": "line", "start": [5, 45],  "end": [5, 55]},
+        {"type": "arc",  "center": [0, 55], "radius": 5, "startAngle": 0, "endAngle": 180}
+      ]
+    },
+    {
+      "op": "extrude",
+      "sketchRef": "nub",
+      "operationType": "ADD",
+      "endType": "SYMMETRIC",
+      "depth": 5,
+      "name": "Extrude 4 - Nub"
+    },
+    {
+      "op": "sketch_rect",
+      "ref": "slot",
+      "plane": "Front",
+      "corner1": [-15, 0],
+      "corner2": [15, 5],
+      "name": "Fase 3 - Bottom Slot"
+    },
+    {
+      "_comment": "THROUGH_ALL isn't supported in MCP — SYMMETRIC depth=35mm spans the full Y depth of the base.",
+      "op": "extrude",
+      "sketchRef": "slot",
+      "operationType": "REMOVE",
+      "endType": "SYMMETRIC",
+      "depth": 35,
+      "name": "Extrude 5 - Bottom Slot Cut"
+    }
+  ]
+}

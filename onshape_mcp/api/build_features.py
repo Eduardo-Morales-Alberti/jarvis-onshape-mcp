@@ -12,6 +12,18 @@ Supported ops (covers the Resultado pillow-block test case):
   extrude — accepts `sketchRef` instead of `sketchFeatureId`
   fillet  — accepts `edgeFilter` (geometryType + lengthRangeMm etc.) so the
             caller does not need a list_entities round-trip first
+  raw     — any native feature as BTMFeature JSON (`feature`); covers offset
+            planes, revolves about a sketch line, scoped booleans, patterns...
+  delete  — remove a feature (`featureId`); list dependents first
+
+Every spec is pre-processed before dispatch:
+  "{{ref}}" inside any string is replaced by the feature id of that earlier ref;
+  {"$eval": "<FS query expr>"} is replaced by the deterministic ids the query
+  resolves to right now (read-only FS eval), e.g.
+  {"$eval": "qCreatedBy(makeId(\"{{col}}\"), EntityType.BODY)"}.
+  `faceId` on sketches may be such a list (first id is used); `extraParameters`
+  on extrude replaces / appends feature parameters by parameterId (e.g. the
+  `defaultScope` + `booleanScope` pair that limits ADD / REMOVE to some bodies).
 
 Error policy: fail-fast. The first feature with `status == ERROR` (or a
 dispatch exception) halts the batch; prior features stay (so caller can
@@ -28,7 +40,7 @@ from typing import Any, Dict, List, Optional
 from ..builders.sketch import SketchBuilder, SketchPlane
 from ..builders.extrude import ExtrudeBuilder, ExtrudeEndType, ExtrudeType
 from ..builders.fillet import FilletBuilder
-from .feature_apply import apply_feature_and_check, FeatureApplyResult
+from .feature_apply import apply_feature_and_check, FeatureApplyResult, _unwrap_fsvalue
 from .entities import EntityManager
 from .partstudio import PartStudioManager
 
@@ -42,6 +54,7 @@ class BuildContext:
         self.el_id = el_id
         self.client = client
         self.refs: Dict[str, str] = {}
+        self._eval_cache: Dict[str, List[str]] = {}
         self.results: List[Dict[str, Any]] = []
         self._entity_mgr = EntityManager(client)
         self._partstudio_mgr = PartStudioManager(client)
@@ -55,6 +68,8 @@ class BuildContext:
         doc/ws/element/plane), so repeated lookups in a batch don't re-fetch.
         """
         face_id = spec.get("faceId")
+        if isinstance(face_id, list):
+            face_id = face_id[0] if face_id else None
         if face_id:
             return face_id, SketchPlane.FRONT
         plane_name = spec.get("plane", "Front")
@@ -62,6 +77,50 @@ class BuildContext:
             self.doc_id, self.ws_id, self.el_id, plane_name
         )
         return plane_id, SketchPlane[plane_name.upper()]
+
+    async def eval_ids(self, expr: str) -> List[str]:
+        """Deterministic ids of the entities an FS query resolves to now.
+
+        Cached per expression for the batch: the FS endpoint has its own,
+        tight rate limit and planes / axes are queried over and over.
+        """
+        if expr in self._eval_cache:
+            return self._eval_cache[expr]
+        ids = await self._eval_ids(expr)
+        self._eval_cache[expr] = ids
+        return ids
+
+    async def _eval_ids(self, expr: str) -> List[str]:
+        script = (
+            "function(context is Context, queries) {\n"
+            f"    return transientQueriesToStrings(evaluateQuery(context, {expr}));\n"
+            "}"
+        )
+        path = (
+            f"/api/v8/partstudios/d/{self.doc_id}/w/{self.ws_id}"
+            f"/e/{self.el_id}/featurescript"
+        )
+        resp = await self.client.post(path, params={"rollbackBarIndex": -1}, data={"script": script})
+        ids = _unwrap_fsvalue(resp.get("result")) if isinstance(resp, dict) else None
+        if not isinstance(ids, list) or not ids:
+            raise ValueError(f"$eval {expr!r} resolved to no entities")
+        return [str(i) for i in ids]
+
+    async def expand(self, v: Any) -> Any:
+        """Substitute {{ref}} strings and resolve {"$eval": ...} nodes."""
+        if isinstance(v, str):
+            for name, fid in self.refs.items():
+                v = v.replace("{{" + name + "}}", fid)
+            if "{{" in v and "}}" in v:
+                raise ValueError(f"unresolved ref in {v!r}")
+            return v
+        if isinstance(v, list):
+            return [await self.expand(x) for x in v]
+        if isinstance(v, dict):
+            if set(v) == {"$eval"}:
+                return await self.eval_ids(await self.expand(v["$eval"]))
+            return {k: await self.expand(x) for k, x in v.items()}
+        return v
 
     def register(self, ref: Optional[str], feature_id: str) -> None:
         if ref:
@@ -168,6 +227,11 @@ async def _op_sketch_rounded_rect(
 
 
 async def _op_sketch(ctx: BuildContext, spec: Dict[str, Any]) -> FeatureApplyResult:
+    if "planeQuery" in spec:
+        # tried 2026-09-28: Onshape ignores a BTMIndividualCreatedByQuery as the
+        # sketchPlane and silently puts the sketch on Front. Use faceId (a
+        # deterministic id, e.g. from {"$eval": ...}) instead.
+        raise ValueError("planeQuery is not supported; pass faceId (deterministic id or $eval)")
     plane_id, plane_enum = await ctx.resolve_plane(spec)
     sketch = SketchBuilder(
         name=spec.get("name", "Sketch"), plane=plane_enum, plane_id=plane_id
@@ -207,8 +271,9 @@ async def _op_sketch(ctx: BuildContext, spec: Dict[str, Any]) -> FeatureApplyRes
             raise ValueError(f"entities[{i}].type unsupported: {ent.get('type')!r}")
     for cspec in spec.get("constraints") or []:
         sketch.add_constraint_spec(cspec)
+    payload = sketch.build()
     return await apply_feature_and_check(
-        ctx.client, ctx.doc_id, ctx.ws_id, ctx.el_id, sketch.build()
+        ctx.client, ctx.doc_id, ctx.ws_id, ctx.el_id, payload
     )
 
 
@@ -234,12 +299,55 @@ async def _op_extrude(ctx: BuildContext, spec: Dict[str, Any]) -> FeatureApplyRe
         end_type=end_type,
     )
     builder.set_depth(spec["depth"])
+    payload = builder.build()
+    _merge_parameters(payload["feature"]["parameters"], spec.get("extraParameters") or [])
     return await apply_feature_and_check(
         ctx.client,
         ctx.doc_id,
         ctx.ws_id,
         ctx.el_id,
-        builder.build(),
+        payload,
+        track_changes=False,
+    )
+
+
+def _merge_parameters(params: List[Dict[str, Any]], extra: List[Dict[str, Any]]) -> None:
+    """Replace parameters by parameterId, append the new ones."""
+    for p in extra:
+        pid = p.get("parameterId")
+        if not pid:
+            raise ValueError("extraParameters entries need a parameterId")
+        for i, q in enumerate(params):
+            if q.get("parameterId") == pid:
+                params[i] = p
+                break
+        else:
+            params.append(p)
+
+
+async def _op_delete(ctx: BuildContext, spec: Dict[str, Any]) -> FeatureApplyResult:
+    """Delete a feature by `featureId` (or "{{ref}}"). Delete dependents first."""
+    fid = spec.get("featureId")
+    if not fid:
+        raise ValueError("delete op needs featureId")
+    await ctx._partstudio_mgr.delete_feature(ctx.doc_id, ctx.ws_id, ctx.el_id, fid)
+    return FeatureApplyResult(ok=True, status="OK", feature_id=fid,
+                              feature_name=spec.get("name", ""), feature_type="delete")
+
+
+async def _op_raw(ctx: BuildContext, spec: Dict[str, Any]) -> FeatureApplyResult:
+    feature = spec.get("feature")
+    if not isinstance(feature, dict) or "featureType" not in feature:
+        raise ValueError("raw op needs `feature` (BTMFeature JSON with featureType)")
+    feature = {"btType": "BTMFeature-134", "suppressed": False, "namespace": "", **feature}
+    if spec.get("name"):
+        feature["name"] = spec["name"]
+    return await apply_feature_and_check(
+        ctx.client,
+        ctx.doc_id,
+        ctx.ws_id,
+        ctx.el_id,
+        {"btType": "BTFeatureDefinitionCall-1406", "feature": feature},
         track_changes=False,
     )
 
@@ -282,6 +390,10 @@ async def build_features(
     workspace_id: str,
     element_id: str,
     features: List[Dict[str, Any]],
+    *,
+    initial_refs: Optional[Dict[str, str]] = None,
+    from_index: int = 0,
+    compact: bool = False,
 ) -> Dict[str, Any]:
     """Apply features in order. Returns one dict with every step's outcome.
 
@@ -291,16 +403,20 @@ async def build_features(
     re-run with the remaining suffix.
     """
     ctx = BuildContext(document_id, workspace_id, element_id, client)
+    ctx.refs.update(initial_refs or {})
 
     if not isinstance(features, list) or not features:
         raise ValueError("`features` must be a non-empty list")
 
     for i, spec in enumerate(features):
+        if i < from_index:
+            continue
         if not isinstance(spec, dict):
             raise ValueError(f"features[{i}] must be an object")
         op = spec.get("op")
         ref = spec.get("ref")
         try:
+            spec = await ctx.expand(spec)
             if op == "sketch_rect":
                 result = await _op_sketch_rect(ctx, spec)
                 extra = None
@@ -315,10 +431,16 @@ async def build_features(
                 extra = None
             elif op == "fillet":
                 result, extra = await _op_fillet(ctx, spec)
+            elif op == "raw":
+                result = await _op_raw(ctx, spec)
+                extra = None
+            elif op == "delete":
+                result = await _op_delete(ctx, spec)
+                extra = None
             else:
                 raise ValueError(
                     f"unknown op {op!r}; supported: sketch_rect, sketch_rounded_rect, "
-                    "sketch, extrude, fillet"
+                    "sketch, extrude, fillet, raw, delete"
                 )
         except Exception as e:
             ctx.results.append(
@@ -328,7 +450,7 @@ async def build_features(
                     "ref": ref,
                     "ok": False,
                     "status": "ERROR",
-                    "error_message": f"{type(e).__name__}: {e}",
+                    "error_message": _describe_exception(e),
                 }
             )
             return {
@@ -337,7 +459,7 @@ async def build_features(
                 "total_steps": len(features),
                 "failed_at_index": i,
                 "refs": ctx.refs,
-                "results": ctx.results,
+                "results": _results(ctx, compact),
             }
 
         # ok covers OK/INFO. WARNING built successfully too — Onshape just
@@ -354,7 +476,7 @@ async def build_features(
                 "total_steps": len(features),
                 "failed_at_index": i,
                 "refs": ctx.refs,
-                "results": ctx.results,
+                "results": _results(ctx, compact),
             }
 
     warnings = [r for r in ctx.results if r.get("warning")]
@@ -364,5 +486,28 @@ async def build_features(
         "total_steps": len(features),
         "warning_count": len(warnings),
         "refs": ctx.refs,
-        "results": ctx.results,
+        "results": _results(ctx, compact),
     }
+
+
+def _describe_exception(e: Exception) -> str:
+    """Exception text plus, for HTTP errors, the start of Onshape's response
+    body (it names the offending field on a 400)."""
+    msg = f"{type(e).__name__}: {e}"
+    resp = getattr(e, "response", None)
+    body = getattr(resp, "text", None) if resp is not None else None
+    if isinstance(body, str) and body:
+        msg += "\nresponse: " + body[:1500]
+    headers = getattr(resp, "headers", None) if resp is not None else None
+    if headers is not None:
+        for h in ("Retry-After", "X-Rate-Limit-Remaining"):
+            if headers.get(h) is not None:
+                msg += f"\n{h}: {headers.get(h)}"
+    return msg
+
+
+def _results(ctx: BuildContext, compact: bool) -> List[Dict[str, Any]]:
+    """Every step, or (compact) only the steps that were not a clean OK."""
+    if not compact:
+        return ctx.results
+    return [r for r in ctx.results if r.get("status") != "OK" or r.get("warning")]

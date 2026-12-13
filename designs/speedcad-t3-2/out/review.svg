@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="1552">
+<rect width="100%" height="100%" fill="white"/>
+<defs><g id="content">
+<image href="../reference.jpg" x="0" y="0" width="1280" height="720" opacity="0.45"/>
+<g id="S1_bosses">
+<path d="M 708.25 241.00 a 67.75 67.75 0 1 0 135.50 0 a 67.75 67.75 0 1 0 -135.50 0 Z M 742.12 241.00 a 33.88 33.88 0 1 0 67.75 0 a 33.88 33.88 0 1 0 -67.75 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region boss_A {'end': 'BLIND', 'height': 30.0, 'op': 'ADD'}</title></path>
+<path d="M 742.12 241.00 a 33.88 33.88 0 1 0 67.75 0 a 33.88 33.88 0 1 0 -67.75 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region bore_A {'end': 'THROUGH_ALL', 'op': 'REMOVE'}</title></path>
+<path d="M 462.27 376.50 a 79.04 79.04 0 1 0 158.08 0 a 79.04 79.04 0 1 0 -158.08 0 Z M 496.14 376.50 a 45.17 45.17 0 1 0 90.33 0 a 45.17 45.17 0 1 0 -90.33 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region boss_B {'end': 'BLIND', 'height': 35.0, 'op': 'ADD'}</title></path>
+<path d="M 496.14 376.50 a 45.17 45.17 0 1 0 90.33 0 a 45.17 45.17 0 1 0 -90.33 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region bore_B {'end': 'THROUGH_ALL', 'op': 'REMOVE'}</title></path>
+<path d="M 663.08 512.00 a 112.92 112.92 0 1 0 225.83 0 a 112.92 112.92 0 1 0 -225.83 0 Z M 708.25 512.00 a 67.75 67.75 0 1 0 135.50 0 a 67.75 67.75 0 1 0 -135.50 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region boss_C {'end': 'BLIND', 'height': 40.0, 'op': 'ADD'}</title></path>
+<path d="M 708.25 512.00 a 67.75 67.75 0 1 0 135.50 0 a 67.75 67.75 0 1 0 -135.50 0 Z" fill="#d62728" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region bore_C {'end': 'THROUGH_ALL', 'op': 'REMOVE'}</title></path>
+<path d="M 776.00,512.00 L 776.00,241.00" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CA (line)</title></path>
+<path d="M 776.00,512.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CB (line)</title></path>
+<path d="M 776.00,241.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_AB (line)</title></path>
+<path d="M 708.25 241.00 a 67.75 67.75 0 1 0 135.50 0 a 67.75 67.75 0 1 0 -135.50 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>A_out (circle)</title></path>
+<path d="M 742.12 241.00 a 33.88 33.88 0 1 0 67.75 0 a 33.88 33.88 0 1 0 -67.75 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>A_bore (circle)</title></path>
+<path d="M 462.27 376.50 a 79.04 79.04 0 1 0 158.08 0 a 79.04 79.04 0 1 0 -158.08 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>B_out (circle)</title></path>
+<path d="M 496.14 376.50 a 45.17 45.17 0 1 0 90.33 0 a 45.17 45.17 0 1 0 -90.33 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>B_bore (circle)</title></path>
+<path d="M 663.08 512.00 a 112.92 112.92 0 1 0 225.83 0 a 112.92 112.92 0 1 0 -225.83 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>C_out (circle)</title></path>
+<path d="M 708.25 512.00 a 67.75 67.75 0 1 0 135.50 0 a 67.75 67.75 0 1 0 -135.50 0 Z" stroke="#d62728" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>C_bore (circle)</title></path>
+<text x="834.5" y="199.1" font-size="11" fill="#d62728" font-family="sans-serif">Ø30</text>
+<text x="806.7" y="218.6" font-size="11" fill="#d62728" font-family="sans-serif">Ø15</text>
+<text x="609.1" y="328.2" font-size="11" fill="#d62728" font-family="sans-serif">Ø35</text>
+<text x="581.3" y="347.6" font-size="11" fill="#d62728" font-family="sans-serif">Ø20</text>
+<text x="871.5" y="444.2" font-size="11" fill="#d62728" font-family="sans-serif">Ø50</text>
+<text x="834.5" y="470.1" font-size="11" fill="#d62728" font-family="sans-serif">Ø30</text>
+<path d="M 772.0 241.0 h 8 M 776.0 237.0 v 8" stroke="#d62728" stroke-width="0.8"/>
+<path d="M 772.0 241.0 h 8 M 776.0 237.0 v 8" stroke="#d62728" stroke-width="0.8"/>
+<path d="M 537.3 376.5 h 8 M 541.3 372.5 v 8" stroke="#d62728" stroke-width="0.8"/>
+<path d="M 537.3 376.5 h 8 M 541.3 372.5 v 8" stroke="#d62728" stroke-width="0.8"/>
+<path d="M 772.0 512.0 h 8 M 776.0 508.0 v 8" stroke="#d62728" stroke-width="0.8"/>
+<path d="M 772.0 512.0 h 8 M 776.0 508.0 v 8" stroke="#d62728" stroke-width="0.8"/>
+</g>
+<g id="S2_footprint">
+<path d="M 840.20,262.64 A 67.75 67.75 0 0 0 719.04,204.32 A 203.25 203.25 0 0 1 543.22,297.48 A 79.04 79.04 0 0 0 528.04,454.42 A 203.25 203.25 0 0 1 675.25,562.99 A 112.92 112.92 0 1 0 867.71,446.13 A 203.25 203.25 0 0 1 840.20,262.64 Z" fill="#1f77b4" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region footprint {'end': 'BLIND', 'height': 10.0, 'op': 'NEW'}</title></path>
+<path d="M 776.00,512.00 L 776.00,241.00" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CA (line)</title></path>
+<path d="M 776.00,512.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CB (line)</title></path>
+<path d="M 776.00,241.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_AB (line)</title></path>
+<path d="M 840.20,262.64 A 67.75 67.75 0 0 0 719.04,204.32" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_A (arc)</title></path><circle cx="840.20" cy="262.64" r="2" fill="#1f77b4"/><circle cx="719.04" cy="204.32" r="2" fill="#1f77b4"/>
+<path d="M 543.22,297.48 A 203.25 203.25 0 0 0 719.04,204.32" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_RAB (arc)</title></path><circle cx="543.22" cy="297.48" r="2" fill="#1f77b4"/><circle cx="719.04" cy="204.32" r="2" fill="#1f77b4"/>
+<path d="M 543.22,297.48 A 79.04 79.04 0 0 0 528.04,454.42" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_B (arc)</title></path><circle cx="543.22" cy="297.48" r="2" fill="#1f77b4"/><circle cx="528.04" cy="454.42" r="2" fill="#1f77b4"/>
+<path d="M 675.25,562.99 A 203.25 203.25 0 0 0 528.04,454.42" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_RBC (arc)</title></path><circle cx="675.25" cy="562.99" r="2" fill="#1f77b4"/><circle cx="528.04" cy="454.42" r="2" fill="#1f77b4"/>
+<path d="M 675.25,562.99 A 112.92 112.92 0 1 0 867.71,446.13" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_C (arc)</title></path><circle cx="675.25" cy="562.99" r="2" fill="#1f77b4"/><circle cx="867.71" cy="446.13" r="2" fill="#1f77b4"/>
+<path d="M 840.20,262.64 A 203.25 203.25 0 0 0 867.71,446.13" stroke="#1f77b4" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>f_RCA (arc)</title></path><circle cx="840.20" cy="262.64" r="2" fill="#1f77b4"/><circle cx="867.71" cy="446.13" r="2" fill="#1f77b4"/>
+<text x="808.4" y="177.0" font-size="11" fill="#1f77b4" font-family="sans-serif">Ø30</text>
+<text x="646.3" y="270.9" font-size="11" fill="#1f77b4" font-family="sans-serif">R45</text>
+<text x="465.6" y="365.9" font-size="11" fill="#1f77b4" font-family="sans-serif">Ø35</text>
+<text x="617.6" y="488.2" font-size="11" fill="#1f77b4" font-family="sans-serif">R45</text>
+<text x="837.6" y="605.5" font-size="11" fill="#1f77b4" font-family="sans-serif">Ø50</text>
+<text x="834.8" y="354.7" font-size="11" fill="#1f77b4" font-family="sans-serif">R45</text>
+<path d="M 772.0 241.0 h 8 M 776.0 237.0 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+<path d="M 544.1 94.3 h 8 M 548.1 90.3 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+<path d="M 537.3 376.5 h 8 M 541.3 372.5 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+<path d="M 489.9 654.8 h 8 M 493.9 650.8 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+<path d="M 772.0 512.0 h 8 M 776.0 508.0 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+<path d="M 1028.8 327.6 h 8 M 1032.8 323.6 v 8" stroke="#1f77b4" stroke-width="0.8"/>
+</g>
+<g id="S3_arms">
+<path d="M 719.04,204.32 A 203.25 203.25 0 0 1 543.22,297.48 A 79.04 79.04 0 0 1 599.85,323.40 A 234.87 234.87 0 0 0 711.83,262.73 A 67.75 67.75 0 0 1 719.04,204.32 Z" fill="#2ca02c" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region arm_AB {'end': 'BLIND', 'height': 20.0, 'op': 'ADD'}</title></path>
+<path d="M 528.04,454.42 A 203.25 203.25 0 0 1 675.25,562.99 A 112.92 112.92 0 0 1 664.61,493.47 A 234.87 234.87 0 0 0 588.58,439.84 A 79.04 79.04 0 0 1 528.04,454.42 Z" fill="#2ca02c" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region arm_BC {'end': 'BLIND', 'height': 20.0, 'op': 'ADD'}</title></path>
+<path d="M 867.71,446.13 A 203.25 203.25 0 0 1 840.20,262.64 A 67.75 67.75 0 0 1 799.05,304.71 A 234.87 234.87 0 0 0 810.93,404.62 A 112.92 112.92 0 0 1 867.71,446.13 Z" fill="#2ca02c" fill-opacity="0.12" fill-rule="evenodd" stroke="none"><title>region arm_CA {'end': 'BLIND', 'height': 20.0, 'op': 'ADD'}</title></path>
+<path d="M 776.00,512.00 L 776.00,241.00" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CA (line)</title></path>
+<path d="M 776.00,512.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_CB (line)</title></path>
+<path d="M 776.00,241.00 L 541.31,376.50" stroke="#777" stroke-width="0.96" vector-effect="non-scaling-stroke" fill="none" stroke-dasharray="6 4"><title>sk_AB (line)</title></path>
+<path d="M 543.22,297.48 A 203.25 203.25 0 0 0 719.04,204.32" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_RAB (arc)</title></path><circle cx="543.22" cy="297.48" r="2" fill="#2ca02c"/><circle cx="719.04" cy="204.32" r="2" fill="#2ca02c"/>
+<path d="M 599.85,323.40 A 234.87 234.87 0 0 0 711.83,262.73" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_inAB (arc)</title></path><circle cx="599.85" cy="323.40" r="2" fill="#2ca02c"/><circle cx="711.83" cy="262.73" r="2" fill="#2ca02c"/>
+<path d="M 719.04,204.32 A 67.75 67.75 0 0 0 711.83,262.73" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_AB_A (arc)</title></path><circle cx="719.04" cy="204.32" r="2" fill="#2ca02c"/><circle cx="711.83" cy="262.73" r="2" fill="#2ca02c"/>
+<path d="M 599.85,323.40 A 79.04 79.04 0 0 0 543.22,297.48" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_AB_B (arc)</title></path><circle cx="599.85" cy="323.40" r="2" fill="#2ca02c"/><circle cx="543.22" cy="297.48" r="2" fill="#2ca02c"/>
+<path d="M 675.25,562.99 A 203.25 203.25 0 0 0 528.04,454.42" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_RBC (arc)</title></path><circle cx="675.25" cy="562.99" r="2" fill="#2ca02c"/><circle cx="528.04" cy="454.42" r="2" fill="#2ca02c"/>
+<path d="M 664.61,493.47 A 234.87 234.87 0 0 0 588.58,439.84" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_inBC (arc)</title></path><circle cx="664.61" cy="493.47" r="2" fill="#2ca02c"/><circle cx="588.58" cy="439.84" r="2" fill="#2ca02c"/>
+<path d="M 528.04,454.42 A 79.04 79.04 0 0 0 588.58,439.84" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_BC_B (arc)</title></path><circle cx="528.04" cy="454.42" r="2" fill="#2ca02c"/><circle cx="588.58" cy="439.84" r="2" fill="#2ca02c"/>
+<path d="M 664.61,493.47 A 112.92 112.92 0 0 0 675.25,562.99" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_BC_C (arc)</title></path><circle cx="664.61" cy="493.47" r="2" fill="#2ca02c"/><circle cx="675.25" cy="562.99" r="2" fill="#2ca02c"/>
+<path d="M 840.20,262.64 A 203.25 203.25 0 0 0 867.71,446.13" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_RCA (arc)</title></path><circle cx="840.20" cy="262.64" r="2" fill="#2ca02c"/><circle cx="867.71" cy="446.13" r="2" fill="#2ca02c"/>
+<path d="M 799.05,304.71 A 234.87 234.87 0 0 0 810.93,404.62" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_inCA (arc)</title></path><circle cx="799.05" cy="304.71" r="2" fill="#2ca02c"/><circle cx="810.93" cy="404.62" r="2" fill="#2ca02c"/>
+<path d="M 867.71,446.13 A 112.92 112.92 0 0 0 810.93,404.62" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_CA_C (arc)</title></path><circle cx="867.71" cy="446.13" r="2" fill="#2ca02c"/><circle cx="810.93" cy="404.62" r="2" fill="#2ca02c"/>
+<path d="M 799.05,304.71 A 67.75 67.75 0 0 0 840.20,262.64" stroke="#2ca02c" stroke-width="1.60" vector-effect="non-scaling-stroke" fill="none"><title>a_CA_A (arc)</title></path><circle cx="799.05" cy="304.71" r="2" fill="#2ca02c"/><circle cx="840.20" cy="262.64" r="2" fill="#2ca02c"/>
+<text x="646.3" y="270.9" font-size="11" fill="#2ca02c" font-family="sans-serif">R45</text>
+<text x="711.8" y="229.7" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø30</text>
+<text x="577.2" y="301.6" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø35</text>
+<text x="617.6" y="488.2" font-size="11" fill="#2ca02c" font-family="sans-serif">R45</text>
+<text x="562.8" y="450.3" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø35</text>
+<text x="667.4" y="526.1" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø50</text>
+<text x="834.8" y="354.7" font-size="11" fill="#2ca02c" font-family="sans-serif">R45</text>
+<text x="845.6" y="417.8" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø50</text>
+<text x="827.4" y="285.4" font-size="11" fill="#2ca02c" font-family="sans-serif">Ø30</text>
+<path d="M 544.1 94.3 h 8 M 548.1 90.3 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 544.1 94.3 h 8 M 548.1 90.3 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 772.0 241.0 h 8 M 776.0 237.0 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 537.3 376.5 h 8 M 541.3 372.5 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 489.9 654.8 h 8 M 493.9 650.8 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 489.9 654.8 h 8 M 493.9 650.8 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 537.3 376.5 h 8 M 541.3 372.5 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 772.0 512.0 h 8 M 776.0 508.0 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 1028.8 327.6 h 8 M 1032.8 323.6 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 1028.8 327.6 h 8 M 1032.8 323.6 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 772.0 512.0 h 8 M 776.0 508.0 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+<path d="M 772.0 241.0 h 8 M 776.0 237.0 v 8" stroke="#2ca02c" stroke-width="0.8"/>
+</g>
+<path d="M 776.0 512.0 h 24 M 776.0 512.0 v -24" stroke="#000" stroke-width="1.2"/>
+</g></defs>
+<svg x="0" y="0" width="1280" height="720.0" viewBox="0 0 1280 720"><use href="#content"/></svg>
+<svg x="3" y="730.0" width="250" height="250" viewBox="691.94 177.22 54.20 54.20"><rect x="691.94" y="177.22" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="3" y="730.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="5" y="995.0" font-size="12" font-family="sans-serif">1. S2 f_A~f_RAB</text>
+<svg x="259" y="730.0" width="250" height="250" viewBox="516.12 270.38 54.20 54.20"><rect x="516.12" y="270.38" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="259" y="730.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="261" y="995.0" font-size="12" font-family="sans-serif">2. S2 f_RAB~f_B</text>
+<svg x="515" y="730.0" width="250" height="250" viewBox="500.94 427.32 54.20 54.20"><rect x="500.94" y="427.32" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="515" y="730.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="517" y="995.0" font-size="12" font-family="sans-serif">3. S2 f_B~f_RBC</text>
+<svg x="771" y="730.0" width="250" height="250" viewBox="648.15 535.89 54.20 54.20"><rect x="648.15" y="535.89" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="771" y="730.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="773" y="995.0" font-size="12" font-family="sans-serif">4. S2 f_RBC~f_C</text>
+<svg x="1027" y="730.0" width="250" height="250" viewBox="840.61 419.03 54.20 54.20"><rect x="840.61" y="419.03" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="1027" y="730.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="1029" y="995.0" font-size="12" font-family="sans-serif">5. S2 f_C~f_RCA</text>
+<svg x="3" y="1004.0" width="250" height="250" viewBox="813.10 235.54 54.20 54.20"><rect x="813.10" y="235.54" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="3" y="1004.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="5" y="1269.0" font-size="12" font-family="sans-serif">6. S2 f_RCA~f_A</text>
+<svg x="259" y="1004.0" width="250" height="250" viewBox="684.73 235.63 54.20 54.20"><rect x="684.73" y="235.63" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="259" y="1004.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="261" y="1269.0" font-size="12" font-family="sans-serif">7. S3 a_AB_A/a_inAB</text>
+<svg x="515" y="1004.0" width="250" height="250" viewBox="572.75 296.30 54.20 54.20"><rect x="572.75" y="296.30" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="515" y="1004.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="517" y="1269.0" font-size="12" font-family="sans-serif">8. S3 a_AB_B/a_inAB</text>
+<svg x="771" y="1004.0" width="250" height="250" viewBox="561.48 412.74 54.20 54.20"><rect x="561.48" y="412.74" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="771" y="1004.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="773" y="1269.0" font-size="12" font-family="sans-serif">9. S3 a_BC_B/a_inBC</text>
+<svg x="1027" y="1004.0" width="250" height="250" viewBox="637.51 466.37 54.20 54.20"><rect x="637.51" y="466.37" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="1027" y="1004.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="1029" y="1269.0" font-size="12" font-family="sans-serif">10. S3 a_BC_C/a_inBC</text>
+<svg x="3" y="1278.0" width="250" height="250" viewBox="783.83 377.52 54.20 54.20"><rect x="783.83" y="377.52" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="3" y="1278.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="5" y="1543.0" font-size="12" font-family="sans-serif">11. S3 a_CA_C/a_inCA</text>
+<svg x="259" y="1278.0" width="250" height="250" viewBox="771.95 277.61 54.20 54.20"><rect x="771.95" y="277.61" width="54.20" height="54.20" fill="white"/><use href="#content"/></svg>
+<rect x="259" y="1278.0" width="250" height="250" fill="none" stroke="#999"/>
+<text x="261" y="1543.0" font-size="12" font-family="sans-serif">12. S3 a_CA_A/a_inCA</text>
+<text x="6" y="14" font-size="12" font-family="sans-serif">speedcad-t3-2: 12 junctions (~ tangent, / coincident), zoom +/-6 mm</text>
+</svg>

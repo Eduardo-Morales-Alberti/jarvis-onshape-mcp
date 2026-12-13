@@ -538,7 +538,7 @@ class Sketch:
 
 class Design:
     def __init__(self, part, parameters, sketches, reference=None, notes=None, origin=None,
-                 material=None, target_mass_g=None, build=None):
+                 material=None, target_mass_g=None, build=None, placements=None, color=None):
         """reference: dict(image=<path relative to design.py>, px_per_mm=float,
         origin_px=(x, y)) used only for the SVG overlay.
         origin: dict(feature=<what sits at (0, 0)>, evidence=[<dimensions that
@@ -559,6 +559,10 @@ class Design:
         self.material = material
         self.target_mass_g = target_mass_g
         self.build = build or []
+        # assembly: where the part's instances sit ([{"name", "translate": [x, y, z],
+        # "rotate_z": deg}]) and its preview colour; ignored by single-part flows
+        self.placements = placements or []
+        self.color = color
 
     def validate(self):
         errs = []
@@ -602,6 +606,9 @@ class Design:
         for step in self.build:
             if not isinstance(step, dict):
                 continue
+            if "thread" in step:
+                errs += self._thread_errors(step)
+                continue
             cp = step.get("circular_pattern")
             if not cp or set(step) != {"circular_pattern"}:
                 errs.append("build: unknown step %r" % step)
@@ -631,6 +638,29 @@ class Design:
             errs.append("build: first step must be NEW, got %s" % ops[0])
         return errs
 
+    THREAD_KEYS = {"id", "axis", "center", "z0", "z1", "major_d", "pitch", "depth", "flank_deg", "op"}
+
+    def _thread_errors(self, step):
+        """{"thread": {...}}: a helical trapezoidal thread along a world axis.
+        ADD: external ridge on a core of diameter major_d - 2*depth (the core must
+        already exist). REMOVE: internal groove, cut from a bore; `clearance`
+        (per side) grows the groove so the matching external thread runs free."""
+        if set(step) != {"thread"}:
+            return ["build: unknown step %r" % step]
+        t, errs = step["thread"], []
+        missing = self.THREAD_KEYS - set(t)
+        if missing:
+            errs.append("build: thread %s misses %s" % (t.get("id"), sorted(missing)))
+        if t.get("axis") not in self.AXES:
+            errs.append("build: thread axis must be one of X, Y, Z")
+        if t.get("op") not in ("ADD", "REMOVE"):
+            errs.append("build: thread op must be ADD (external) or REMOVE (internal)")
+        if not missing and not (0 < t["depth"] < t["major_d"] / 2 and t["pitch"] > 0 and t["z1"] > t["z0"]):
+            errs.append("build: thread %s has inconsistent sizes" % t.get("id"))
+        if t.get("hand", "right") not in ("right", "left"):
+            errs.append("build: thread hand must be right or left")
+        return errs
+
     def to_dict(self):
         d = {"schema": SCHEMA, "part": self.part, "units": "mm",
              "origin": self.origin, "notes": self.notes,
@@ -643,4 +673,8 @@ class Design:
             d["material"] = self.material
         if self.target_mass_g is not None:
             d["target_mass_g"] = self.target_mass_g
+        if self.placements:
+            d["placements"] = self.placements
+        if self.color:
+            d["color"] = self.color
         return d

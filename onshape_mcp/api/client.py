@@ -131,6 +131,39 @@ class OnshapeClient:
             return result[:max_length] + "... (truncated)"
         return result
 
+    RETRY_STATUSES = (429, 503)
+    MAX_RETRIES = 5
+    MAX_WAIT_S = 60.0
+
+    async def _send(self, method, url: str, **kwargs) -> httpx.Response:
+        """Send a request, backing off on 429 / 503 (Onshape rate limiting).
+
+        Onshape limits calls per endpoint and time window; a 429 carries
+        Retry-After (seconds until that endpoint's counter resets, can be
+        several minutes). Short waits (<= MAX_WAIT_S) are slept through and
+        retried; a longer one returns the 429 at once so the caller can
+        surface Retry-After and resume later instead of blocking the tool call.
+        Without Retry-After: 2, 4, 8, 16, 32 s.
+        """
+        for attempt in range(self.MAX_RETRIES + 1):
+            response = await method(url, **kwargs)
+            remaining = response.headers.get("X-Rate-Limit-Remaining")
+            if isinstance(remaining, str) and remaining.isdigit() and int(remaining) < 20:
+                logger.warning(f"X-Rate-Limit-Remaining={remaining} for {url}")
+            if response.status_code not in self.RETRY_STATUSES or attempt == self.MAX_RETRIES:
+                return response
+            try:
+                wait = float(response.headers.get("Retry-After", ""))
+            except (TypeError, ValueError):
+                wait = 2.0 ** (attempt + 1)
+            if wait > self.MAX_WAIT_S:
+                logger.warning(f"{response.status_code} from {url}; Retry-After {wait:.0f}s, not waiting")
+                return response
+            wait = max(wait, 1.0)
+            logger.warning(f"{response.status_code} from {url}; retry {attempt + 1} in {wait:.0f}s")
+            await asyncio.sleep(wait)
+        return response
+
     async def get(self, path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Make a GET request to Onshape API.
 
@@ -150,7 +183,7 @@ class OnshapeClient:
 
         self._ensure_client()
         logger.debug(f"GET {url} with params: {self._sanitize_for_logging(params)}")
-        response = await self._client.get(url, params=params, headers=headers)
+        response = await self._send(self._client.get, url, params=params, headers=headers)
         response.raise_for_status()
         result = response.json()
         logger.debug(f"GET {url} response: {self._sanitize_for_logging(result, max_length=500)}")
@@ -184,8 +217,8 @@ class OnshapeClient:
 
         self._ensure_client()
         logger.debug(f"GET (raw) {url} with params: {self._sanitize_for_logging(params)}")
-        response = await self._client.get(
-            url, params=params, headers=headers, follow_redirects=follow_redirects
+        response = await self._send(
+            self._client.get, url, params=params, headers=headers, follow_redirects=follow_redirects
         )
         response.raise_for_status()
         logger.debug(f"GET (raw) {url} returned {len(response.content)} bytes")
@@ -218,7 +251,7 @@ class OnshapeClient:
         self._ensure_client()
         logger.debug(f"POST {url} with params: {self._sanitize_for_logging(params)}")
         logger.debug(f"POST {url} data: {self._sanitize_for_logging(data, max_length=1000)}")
-        response = await self._client.post(url, json=data, params=params, headers=headers)
+        response = await self._send(self._client.post, url, json=data, params=params, headers=headers)
 
         # Log error details if request failed
         if response.status_code >= 400:
@@ -258,7 +291,7 @@ class OnshapeClient:
         }
 
         self._ensure_client()
-        response = await self._client.delete(url, params=params, headers=headers)
+        response = await self._send(self._client.delete, url, params=params, headers=headers)
         response.raise_for_status()
         if not response.content:
             return {}

@@ -37,6 +37,23 @@ from .api.feature_apply import (
     FeatureApplyResult,
 )
 from .api.build_features import build_features as _build_features_batch
+
+
+def _load_build_features(arguments: dict) -> list:
+    """`features` inline, or read from `featuresPath` (list or {features: [...]})."""
+    path = arguments.get("featuresPath")
+    if not path:
+        return arguments["features"]
+    if arguments.get("features"):
+        raise ValueError("pass `features` or `featuresPath`, not both")
+    import os
+    if not os.path.isabs(path) or not path.endswith(".json"):
+        raise ValueError("featuresPath must be an absolute path to a .json file")
+    if os.path.getsize(path) > 8 * 1024 * 1024:
+        raise ValueError("featuresPath file is larger than 8 MB")
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    return data["features"] if isinstance(data, dict) else data
 from .api.entities import EntityManager
 from .api.describe import DescribeManager
 from .api.measurements import MeasurementManager
@@ -1703,7 +1720,12 @@ async def list_tools() -> list[Tool]:
                 "downstream extrudes reference earlier sketches by name. For fillets, pass an "
                 "`edgeFilter` (same fields as `list_entities`) and the tool resolves edge IDs "
                 "after the previous feature's regen — no extra round-trip needed.\n\n"
-                "Supported ops: sketch_rect | sketch_rounded_rect | sketch | extrude | fillet.\n\n"
+                "Supported ops: sketch_rect | sketch_rounded_rect | sketch | extrude | fillet | delete | raw "
+                "(any native feature as BTMFeature JSON). Strings may carry `{{ref}}` (replaced by "
+                "that ref's feature id) and any value may be {\"$eval\": \"<FS query>\"} (replaced by "
+                "the deterministic ids it resolves to). Large trees: pass `featuresPath` (JSON file "
+                "with a list, or {features: [...]}) instead of `features`; resume with `fromIndex` "
+                "+ `refs` from the failed run.\n\n"
                 "Fail-fast: stops at the first ERROR; prior features stay in the part studio so "
                 "you can fix the failing spec and re-run with the remaining suffix. INFO is "
                 "treated as success (matches the rest of the MCP)."
@@ -1734,6 +1756,8 @@ async def list_tools() -> list[Tool]:
                                         "sketch",
                                         "extrude",
                                         "fillet",
+                                        "raw",
+                                        "delete",
                                     ],
                                 },
                                 "ref": {
@@ -1794,11 +1818,46 @@ async def list_tools() -> list[Tool]:
                             "required": ["op"],
                         },
                     },
+                    "featuresPath": {
+                        "type": "string",
+                        "description": "Absolute path to a JSON file holding the feature list (or {features: [...]}). Replaces `features`.",
+                    },
+                    "fromIndex": {
+                        "type": "integer",
+                        "description": "Skip the first N specs (resume after a failure).",
+                    },
+                    "refs": {
+                        "type": "object",
+                        "description": "Ref -> featureId map from a previous run, needed with fromIndex.",
+                    },
                 },
-                "required": ["documentId", "workspaceId", "elementId", "features"],
+                "required": ["documentId", "workspaceId", "elementId"],
             },
         ),
         # === FeatureScript Tools ===
+        Tool(
+            name="get_feature_specs",
+            description=(
+                "Parameter specs of Part Studio feature types (standard ones such as helix, sweep, "
+                "extrude, cPlane...) from Onshape's /featurespecs: parameter ids, types, enum "
+                "options and defaults. Use it before building a `raw` feature in build_features "
+                "instead of guessing parameter names. Does not use the FeatureScript eval quota."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "documentId": {"type": "string"},
+                    "workspaceId": {"type": "string"},
+                    "elementId": {"type": "string", "description": "Part Studio element ID"},
+                    "featureTypes": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "featureType names to return, e.g. [\"helix\", \"sweep\"]. Omit to list all type names only.",
+                    },
+                },
+                "required": ["documentId", "workspaceId", "elementId"],
+            },
+        ),
         Tool(
             name="eval_featurescript",
             description="Evaluate a FeatureScript expression in a Part Studio (read-only, for querying geometry)",
@@ -2034,6 +2093,11 @@ async def list_tools() -> list[Tool]:
                     "width": {"type": "integer", "default": 1200, "description": "Output width in pixels"},
                     "height": {"type": "integer", "default": 800, "description": "Output height in pixels"},
                     "edges": {"type": "boolean", "default": True, "description": "Render feature/silhouette edges"},
+                    "partIds": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "Render only these parts, each on its own (ids from get_parts). Omit for the whole Part Studio.",
+                    },
                 },
                 "required": ["documentId", "workspaceId", "elementId"],
             },
@@ -4739,7 +4803,10 @@ async def call_tool(name: str, arguments: Any) -> list[TextContent | ImageConten
                 arguments["documentId"],
                 arguments["workspaceId"],
                 arguments["elementId"],
-                arguments["features"],
+                _load_build_features(arguments),
+                initial_refs=arguments.get("refs"),
+                from_index=int(arguments.get("fromIndex") or 0),
+                compact=bool(arguments.get("featuresPath")),
             )
             payload = {**summary, "tool": "build_features"}
             return [TextContent(type="text", text=json.dumps(payload, indent=2))]
@@ -4747,6 +4814,20 @@ async def call_tool(name: str, arguments: Any) -> list[TextContent | ImageConten
             return [TextContent(type="text", text=_exception_json(e, tool_name=name, status_code=e.response.status_code))]
         except Exception as e:
             logger.exception("Unexpected error in build_features")
+            return [TextContent(type="text", text=_exception_json(e, tool_name=name))]
+
+    elif name == "get_feature_specs":
+        try:
+            from .api.feature_specs import get_feature_specs
+            out = await get_feature_specs(
+                client, arguments["documentId"], arguments["workspaceId"],
+                arguments["elementId"], arguments.get("featureTypes"),
+            )
+            return [TextContent(type="text", text=json.dumps(out, indent=1))]
+        except httpx.HTTPStatusError as e:
+            return [TextContent(type="text", text=_exception_json(e, tool_name=name, status_code=e.response.status_code))]
+        except Exception as e:
+            logger.exception("Unexpected error in get_feature_specs")
             return [TextContent(type="text", text=_exception_json(e, tool_name=name))]
 
     elif name == "eval_featurescript":
@@ -5126,6 +5207,7 @@ async def call_tool(name: str, arguments: Any) -> list[TextContent | ImageConten
                 width=int(arguments.get("width", 1200)),
                 height=int(arguments.get("height", 800)),
                 edges=bool(arguments.get("edges", True)),
+                **({"part_ids": arguments["partIds"]} if name == "render_part_studio_views" and arguments.get("partIds") else {}),
             )
             out: list[TextContent | ImageContent] = [
                 TextContent(

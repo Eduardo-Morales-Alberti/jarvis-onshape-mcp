@@ -1,0 +1,23 @@
+{
+  "documentId": "<fill in>",
+  "workspaceId": "<fill in>",
+  "elementId": "<fill in>",
+  "features": [
+    {
+      "op": "sketch_rect",
+      "ref": "base",
+      "name": "Base sketch",
+      "plane": "Top",
+      "corner1": [0, 0],
+      "corner2": [80, 40]
+    },
+    {
+      "op": "extrude",
+      "name": "Base plate",
+      "sketchRef": "base",
+      "operationType": "NEW",
+      "endType": "BLIND",
+      "depth": 12
+    }
+  ]
+}

@@ -36,10 +36,19 @@ def vec2(p):
     return "vector(%s, %s) * mm" % (num(p[0]), num(p[1]))
 
 
+# std names a feature binding must not shadow (e.g. "clamp" compiles to an empty
+# feature spec, found on pet-cutter)
+RESERVED = {"clamp", "scale", "min", "max", "round", "floor", "ceil", "abs", "sqrt", "sin", "cos", "tan", "size",
+            "line", "plane", "vector", "box", "transform", "color", "extrude", "revolve", "sweep", "loft", "fillet",
+            "chamfer", "shell", "mirror", "pattern", "split", "boolean", "tolerance", "material", "circle", "helix",
+            "thicken", "draft", "hole", "rib", "wrap", "replace", "transform", "translation", "rotation", "sketch"}
+
+
 def camel(part):
     words = re.split(r"[^A-Za-z0-9]+", part)
     name = words[0].lower() + "".join(w[:1].upper() + w[1:] for w in words[1:])
-    return name if name[:1].isalpha() else "p" + name
+    name = name if name[:1].isalpha() else "p" + name
+    return name + "Part" if name in RESERVED else name
 
 
 def ident(s):
@@ -183,10 +192,44 @@ REGION_HELPER = """        const regionFace = function(sketchId, name, bounds)
         };"""
 
 
+OWN_BODIES = 'qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID)'
+SCOPE = {"mode": "own"}
+
+
+def scope_fields(op, fid=None):
+    """std defaultScope (merges with / cuts whatever it touches) or nothing: in
+    "own" mode the operation is built as NEW and `own_boolean` combines it with
+    this feature's bodies only, so several parts can share one Part Studio.
+    (std extrude rejects defaultScope false + booleanScope: mainViewExtrudePredicate.)"""
+    if op == "NEW" or SCOPE["mode"] == "own":
+        return []
+    return ['"defaultScope" : true']
+
+
+def op_type(op):
+    return "NEW" if SCOPE["mode"] == "own" else OPS[op]
+
+
+def own_boolean(fid, op):
+    if SCOPE["mode"] != "own" or op == "NEW":
+        return ""
+    made = 'qCreatedBy(id + "%s", EntityType.BODY)' % fid
+    others = "qSubtraction(%s, %s)" % (OWN_BODIES, made)
+    if op == "ADD":
+        return ('\n        opBoolean(context, id + "b_%s", { "tools" : %s, "operationType" : BooleanOperationType.UNION });'
+                % (fid, OWN_BODIES))
+    kind = {"REMOVE": "SUBTRACTION", "INTERSECT": "INTERSECTION"}[op]
+    if op == "REMOVE":
+        return ('\n        opBoolean(context, id + "b_%s", { "tools" : %s, "targets" : %s, "operationType" : BooleanOperationType.%s });'
+                % (fid, made, others, kind))
+    return ('\n        opBoolean(context, id + "b_%s", { "tools" : %s, "operationType" : BooleanOperationType.%s });'
+            % (fid, OWN_BODIES, kind))
+
+
 def extrude_fs(step_no, sk, region, kinds, select="edges"):
     h = region["extrude_hint"]
     fields = ['"entities" : ' + region_query(sk, region, select),
-              '"operationType" : NewBodyOperationType.%s' % OPS[h["op"]]]
+              '"operationType" : NewBodyOperationType.%s' % op_type(h["op"])]
     if h["end"] == "THROUGH_ALL":
         fields += ['"endBound" : BoundingType.THROUGH_ALL', '"symmetric" : true']
     else:
@@ -195,10 +238,10 @@ def extrude_fs(step_no, sk, region, kinds, select="edges"):
         fields += ['"endBound" : BoundingType.BLIND', '"depth" : %s' % depth]
         if h["end"] == "SYMMETRIC":
             fields.append('"symmetric" : true')
-    if h["op"] != "NEW":
-        fields.append('"defaultScope" : true')
-    return 'extrude(context, id + "e%02d_%s_%s", { %s });' % (
-        step_no, sk["id"], region["id"], ",\n                    ".join(fields))
+    fields += scope_fields(h["op"])
+    fid = "e%02d_%s_%s" % (step_no, sk["id"], region["id"])
+    return 'extrude(context, id + "%s", { %s });%s' % (
+        fid, ",\n                    ".join(fields), own_boolean(fid, h["op"]))
 
 
 def revolve_fs(step_no, sk, region, select="edges"):
@@ -208,23 +251,115 @@ def revolve_fs(step_no, sk, region, select="edges"):
     h = region["revolve_hint"]
     fields = ['"entities" : ' + region_query(sk, region, select),
               '"axis" : sketchEntityQuery(id + "%s", EntityType.EDGE, "%s")' % (sk["id"], h["axis"]),
-              '"operationType" : NewBodyOperationType.%s' % OPS[h["op"]]]
+              '"operationType" : NewBodyOperationType.%s' % op_type(h["op"])]
     # std revolve defaults to a full turn; the RevolveType enum is not exported by
     # onshape/std/geometry.fs ("Variable RevolveType not found"), so partial
     # angles are refused until verified with a probe.
     if float(h.get("angle", 360)) < 360:
         raise ValueError("%s/%s: partial revolve angles are not supported yet" % (sk["id"], region["id"]))
-    if h["op"] != "NEW":
-        fields.append('"defaultScope" : true')
-    return 'revolve(context, id + "e%02d_%s_%s", { %s });' % (
-        step_no, sk["id"], region["id"], ",\n                    ".join(fields))
+    fields += scope_fields(h["op"])
+    fid = "e%02d_%s_%s" % (step_no, sk["id"], region["id"])
+    return 'revolve(context, id + "%s", { %s });%s' % (
+        fid, ",\n                    ".join(fields), own_boolean(fid, h["op"]))
 
 
 def plane_var(sk):
     return "pl_" + sk["id"]
 
 
-def generate(design, mode="full", only=None, build=True, select="edges"):
+def thread_fs(n, t):
+    """Helical trapezoidal thread along world Z through `center`: a helix
+    (opHelix), the axial profile swept along it (opSweep), trimmed to z0..z1 by
+    intersecting with a cylinder, then united with (ADD) or subtracted from
+    (REMOVE, grown by `clearance`) this feature's bodies."""
+    import math
+    grow = t.get("clearance", 0.0) if t["op"] == "REMOVE" else 0.0
+    P, d = t["pitch"], t["depth"]
+    half = math.tan(math.radians(t["flank_deg"] / 2))
+    r1 = t["major_d"] / 2 + grow
+    r0 = r1 - d - grow - 0.05
+    w_mid = P / 2 + 2 * grow * half
+    hm = (r1 - r0) / 2
+    w0, w1 = w_mid + 2 * hm * half, max(0.05, w_mid - 2 * hm * half)
+    cx, cy = t.get("center", [0, 0])
+    zs = t["z0"] - P
+    turns = math.ceil((t["z1"] - t["z0"]) / P) + 2
+    if t["axis"] != "Z":
+        raise ValueError("thread %s: only axis Z is supported" % t["id"])
+    tag = "%02d_%s" % (n, t["id"])
+    prof = [(r0, -w0 / 2), (r1, -w1 / 2), (r1, w1 / 2), (r0, w0 / 2)]
+    lines = []
+    for k in range(4):
+        a, b = prof[k], prof[(k + 1) % 4]
+        lines.append('            skLineSegment(sk, "l%d", { "start" : vector(%s, %s) * mm, "end" : vector(%s, %s) * mm });'
+                     % (k, num(a[0]), num(zs + a[1]), num(b[0]), num(zs + b[1])))
+    # the trimmed ridge is the body "created by" the intersection (verified live);
+    # it is also one of this feature's bodies, so keep it out of the targets
+    ridge = 'qCreatedBy(id + "ti%s", EntityType.BODY)' % tag
+    if t["op"] == "ADD":
+        op = ('opBoolean(context, id + "tb%s", { "tools" : %s, "operationType" : BooleanOperationType.UNION });'
+              % (tag, OWN_BODIES))
+    else:
+        op = ('opBoolean(context, id + "tb%s", { "tools" : %s, "targets" : qSubtraction(%s, %s), '
+              '"operationType" : BooleanOperationType.SUBTRACTION });' % (tag, ridge, OWN_BODIES, ridge))
+    return """        {{
+            // thread {id}: {op}, {maj} x {P}, depth {d}, flanks {fl} deg, z {z0}..{z1}{extra}
+            const sk = newSketchOnPlane(context, id + "ts{tag}", {{ "sketchPlane" : plane(vector({cx}, {cy}, 0) * mm, vector(0, -1, 0), vector(1, 0, 0)) }});
+{lines}
+            skSolve(sk);
+            opHelix(context, id + "th{tag}", {{ "direction" : vector(0, 0, 1), "axisStart" : vector({cx}, {cy}, {zs}) * mm,
+                    "startPoint" : vector({sx}, {cy}, {zs}) * mm, "interval" : [0, {turns}], "clockwise" : {cw},
+                    "helicalPitch" : {P} * mm, "spiralPitch" : 0 * mm }});
+            opSweep(context, id + "tw{tag}", {{ "profiles" : qSketchRegion(id + "ts{tag}", false),
+                    "path" : qCreatedBy(id + "th{tag}", EntityType.EDGE), "keepProfileOrientation" : false }});
+            fCylinder(context, id + "tc{tag}", {{ "bottomCenter" : vector({cx}, {cy}, {z0}) * mm,
+                    "topCenter" : vector({cx}, {cy}, {z1}) * mm, "radius" : {rc} * mm }});
+            opBoolean(context, id + "ti{tag}", {{ "tools" : qUnion([qCreatedBy(id + "tw{tag}", EntityType.BODY), qCreatedBy(id + "tc{tag}", EntityType.BODY)]),
+                    "operationType" : BooleanOperationType.INTERSECTION }});
+            {bool}
+            opDeleteBodies(context, id + "td{tag}", {{ "entities" : qUnion([qCreatedBy(id + "ts{tag}", EntityType.BODY), qCreatedBy(id + "th{tag}", EntityType.BODY)]) }});
+        }}""".format(id=t["id"], op=t["op"], maj=num(t["major_d"]), P=num(P), d=num(d), fl=num(t["flank_deg"]),
+                     z0=num(t["z0"]), z1=num(t["z1"]), extra=(", clearance %s" % num(grow)) if grow else "",
+                     tag=tag, cx=num(cx), cy=num(cy), lines="\n".join(lines), zs=num(zs), sx=num(cx + r0),
+                     turns=turns, cw="false" if t.get("hand", "right") == "right" else "true", rc=num(r1 + 1), bool=op)
+
+
+def placements_fs(design):
+    """Assembly positions: extra instances are copies (opPattern) of the part in
+    its local frame, then the original moves to the first placement. Each body
+    gets its instance name and the part colour."""
+    pls = design["placements"]
+    color = design.get("color")
+    rgb = None
+    if color:
+        rgb = tuple(int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+    def tr(pl):
+        t = pl.get("translate", [0, 0, 0])
+        return ("transform(vector(%s, %s, %s) * mm) * rotationAround(line(vector(0, 0, 0) * meter, vector(0, 0, 1)), %s * degree)"
+                % (num(t[0]), num(t[1]), num(t[2]), num(pl.get("rotate_z", 0))))
+    out = ["        // ---- assembly placement (%d instance%s)" % (len(pls), "s" if len(pls) > 1 else ""),
+           "        const own = qBodyType(qCreatedBy(id, EntityType.BODY), BodyType.SOLID);",
+           "        const local = evaluateQuery(context, own);"]
+    for k, pl in enumerate(pls[1:], 1):
+        out.append('        opPattern(context, id + "inst%d", { "entities" : qUnion(local), "transforms" : [%s], "instanceNames" : ["%s"] });'
+                   % (k, tr(pl), pl["name"]))
+    out.append('        opTransform(context, id + "place0", { "bodies" : qUnion(local), "transform" : %s });' % tr(pls[0]))
+    for k, pl in enumerate(pls):
+        q = "qUnion(local)" if k == 0 else 'qBodyType(qCreatedBy(id + "inst%d", EntityType.BODY), BodyType.SOLID)' % k
+        out.append('        setProperty(context, { "entities" : %s, "propertyType" : PropertyType.NAME, "value" : "%s" });'
+                   % (q, pl["name"]))
+    if rgb:
+        out.append('        setProperty(context, { "entities" : %s, '
+                   '"propertyType" : PropertyType.APPEARANCE, "value" : color(%s, %s, %s) });' % ((OWN_BODIES,) + tuple(num(c) for c in rgb)))
+    mat = design.get("material")
+    if mat and len(pls) > 1:                     # copies: make sure they carry the material too
+        out.append('        setProperty(context, { "entities" : %s, "propertyType" : PropertyType.MATERIAL, '
+                   '"value" : material("%s", %s * kilogram / meter ^ 3) });' % (OWN_BODIES, mat["name"], num(mat["density"])))
+    return "\n".join(out)
+
+
+def generate(design, mode="full", only=None, build=True, select="edges", placements=True):
     sketches = [s for s in design["sketches"] if not only or s["id"] in only]
     kinds = param_kinds(design)
     params = used_params(design, sketches)
@@ -299,6 +434,10 @@ def generate(design, mode="full", only=None, build=True, select="edges"):
             return fid, code
 
         for step in design["build"]:
+            if isinstance(step, dict) and "thread" in step:
+                n += 1
+                out += thread_fs(n, step["thread"]).split("\n")
+                continue
             if isinstance(step, dict):
                 cp = step["circular_pattern"]
                 seeds = []
@@ -319,10 +458,12 @@ def generate(design, mode="full", only=None, build=True, select="edges"):
                     out.append("        " + code)
         mat = design.get("material")
         if mat:
-            out += ['        setProperty(context, { "entities" : qCreatedBy(id, EntityType.BODY),',
+            out += ['        setProperty(context, { "entities" : %s,' % OWN_BODIES,
                     '                    "propertyType" : PropertyType.MATERIAL,',
                     '                    "value" : material("%s", %s * kilogram / meter ^ 3) });'
                     % (mat["name"], num(mat["density"]))]
+        if design.get("placements") and placements:
+            out += placements_fs(design).split("\n")
         if check:
             out += VALIDATION.format(density=num(mat["density"]),
                                      target=num(design["target_mass_g"])).split("\n")
@@ -396,6 +537,9 @@ def main():
     ap.add_argument("--constraints", choices=["full", "geometric", "none"], default="full")
     ap.add_argument("--only", help="comma-separated sketch ids")
     ap.add_argument("--no-build", action="store_true", help="sketches only, no extrudes")
+    ap.add_argument("--scope", choices=["own", "default"], default="own",
+                    help="boolean scope of ADD/REMOVE: this feature's bodies (own) or std defaultScope")
+    ap.add_argument("--no-placements", action="store_true", help="leave the part in its local frame")
     ap.add_argument("--select", choices=["edges", "point"], default="edges",
                     help="region selection: bounding edges (parametric) or inside_point")
     a = ap.parse_args()
@@ -405,7 +549,8 @@ def main():
     if not design.get("build"):
         sys.exit("sketches.json has no 'build' list: regenerate it with design-to-sketch")
     only = a.only.split(",") if a.only else None
-    ftype, src, params = generate(design, a.constraints, only, not a.no_build, a.select)
+    SCOPE["mode"] = a.scope
+    ftype, src, params = generate(design, a.constraints, only, not a.no_build, a.select, not a.no_placements)
     check(src)
     out = os.path.dirname(os.path.abspath(a.json))
     fs_path = os.path.join(out, "%s.fs" % design["part"])

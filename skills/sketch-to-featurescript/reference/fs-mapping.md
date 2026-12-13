@@ -96,3 +96,20 @@ The upload verdict comes from `postEvalScriptPath` (out/validate.fs): verified l
 (files read by the MCP server), `fsElementId` (reuse the Feature Studio) and
 `featureId` (update the instance in place). Needs the MCP server restarted after
 the plugin change.
+
+## Several parts in one Part Studio (verified on pet-cutter, 2026-09-27)
+- **Own boolean scope** (default `--scope own`): every extrude/revolve is built as NEW and then
+  combined with `opBoolean` over `qBodyType(qCreatedBy(id, BODY), SOLID)` only, so a cut never
+  touches another part. std `extrude` rejects `defaultScope: false` + `booleanScope`
+  (`Precondition failed (mainViewExtrudePredicate)`); a scope query that includes the
+  operation's own tool body fails with `BOOLEAN_SAME_INPUT`.
+- **Threads** (`{"thread": ...}` build steps): axial trapezoid sketched in a plane through the
+  axis, `opHelix` + `opSweep` (`keepProfileOrientation: false`), trimmed by `opBoolean
+  INTERSECTION` with an `fCylinder`. The trimmed ridge is the body *created by the
+  intersection id*; for REMOVE subtract it from the own bodies minus itself. Verified: rod
+  4704.8 mm3 (= CadQuery helical sweep), nut cut, no interference with the rod.
+- **Placements**: extra instances are `opPattern` copies (instanceNames), the original gets
+  `opTransform`; NAME / APPEARANCE / MATERIAL set on every body.
+- **Reserved names**: a feature bound as `clamp` (std function) compiles to an empty feature
+  spec; `camel()` appends `Part` to std names (clampPart, scalePart).
+- Interference check in Onshape: `evCollision` pairwise, count INTERFERE / *_IN_* types.

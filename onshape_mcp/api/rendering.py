@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from urllib.parse import quote
 import hashlib
 import io
 from dataclasses import dataclass
@@ -144,8 +145,13 @@ class ShadedViewManager:
         height: int = 800,
         pixel_size: float = 0.0,
         edges: bool = True,
+        part_ids: Optional[List[str]] = None,
     ) -> List[RenderedView]:
         """Render one or more views of a Part Studio in parallel.
+
+        With `part_ids`, each part is rendered on its own (Onshape's per-part
+        /parts/.../partid/{pid}/shadedviews), so hidden or misplaced parts can
+        be inspected in isolation; view labels become "<partId>:<view>".
 
         Args:
             views: list of named views ("iso", "top", "front", "back", "left",
@@ -157,6 +163,26 @@ class ShadedViewManager:
             edges: include silhouette/feature edges in the render.
         """
         views = list(views) if views else list(DEFAULT_VIEWS)
+        if part_ids:
+            out: List[RenderedView] = []
+            for pid in part_ids:
+                rendered = await self._render_many(
+                    base_path=(
+                        f"/api/v9/parts/d/{document_id}/w/{workspace_id}/e/{element_id}"
+                        f"/partid/{quote(pid, safe='')}/shadedviews"
+                    ),
+                    views=views,
+                    width=width,
+                    height=height,
+                    pixel_size=pixel_size,
+                    edges=edges,
+                    source={"kind": "part", "did": document_id, "wid": workspace_id,
+                            "eid": element_id, "partId": pid},
+                )
+                for r in rendered:
+                    r.view = f"{pid}:{r.view}"
+                out += rendered
+            return out
         base_path = (
             f"/api/v9/partstudios/d/{document_id}/w/{workspace_id}/e/{element_id}/shadedviews"
         )
